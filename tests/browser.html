@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>StaticMesh browser test</title></head>
+<body>
+<pre id="result">RUNNING</pre>
+<script type="module">
+  import { createRoom } from "../staticmesh.mjs";
+
+  const host = createRoom({ iceServers: [], iceGatheringTimeout: 5000 });
+  const guest = createRoom({ iceServers: [], iceGatheringTimeout: 5000 });
+  const next = (room, event) => new Promise(resolve => room.on(event, resolve));
+  const hostConnected = next(host, "connected");
+  const guestConnected = next(guest, "connected");
+  const hostMessage = next(host, "message");
+  const guestMessage = next(guest, "message");
+  const guestDisconnected = next(guest, "disconnected");
+  let stage = "offer";
+  const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error(`test timeout: ${stage}`)), 30000));
+
+  async function run() {
+    const offer = await host.createOffer();
+    stage = "answer";
+    const answer = await guest.createAnswer(JSON.parse(JSON.stringify(offer)));
+    stage = "accept answer";
+    await host.acceptAnswer(JSON.parse(JSON.stringify(answer)));
+    stage = "connect";
+    await Promise.all([hostConnected, guestConnected]);
+    stage = "messages";
+    host.send({ from: "host" });
+    guest.send({ from: "guest" });
+    const [receivedByHost, receivedByGuest] = await Promise.all([hostMessage, guestMessage]);
+    if (receivedByHost.from !== "guest" || receivedByGuest.from !== "host") {
+      throw new Error("messages did not arrive in both directions");
+    }
+    host.close();
+    stage = "disconnect";
+    await guestDisconnected;
+    guest.close();
+  }
+
+  Promise.race([run(), timeout]).then(() => {
+    document.getElementById("result").textContent = "PASS";
+  }, error => {
+    document.getElementById("result").textContent = `FAIL: ${error.message}`;
+    host.close();
+    guest.close();
+  });
+</script>
+</body>
+</html>

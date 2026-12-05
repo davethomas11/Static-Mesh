@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StaticMesh manual connection demo</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+    textarea, input { box-sizing: border-box; width: 100%; font: inherit; }
+    textarea { min-height: 7rem; }
+    button { font: inherit; margin: .4rem .4rem .4rem 0; }
+    #log { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <h1>StaticMesh manual connection demo</h1>
+  <p>Share the offer and answer privately. Both browsers need to complete the
+    exchange before messaging. Some networks require a configured TURN server.</p>
+  <p id="status" role="status">Not connected</p>
+  <button id="offer">Create offer</button>
+  <label for="remote">Paste the other browser's offer or answer</label>
+  <textarea id="remote"></textarea>
+  <button id="answer">Create answer</button>
+  <button id="accept">Accept answer</button>
+  <label for="local">Copy and share this offer or answer</label>
+  <textarea id="local" readonly></textarea>
+  <label for="message">Message</label>
+  <input id="message">
+  <button id="send" disabled>Send</button>
+  <button id="close">Close room</button>
+  <pre id="log" aria-live="polite"></pre>
+  <script type="module" src="./demo.mjs"></script>
+</body>
+</html>
