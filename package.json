@@ -1,0 +1,29 @@
+{
+  "name": "staticmesh",
+  "version": "0.1.0",
+  "description": "Dependency-free browser WebRTC data channels with optional HTTP signaling",
+  "type": "module",
+  "exports": {
+    ".": "./staticmesh.mjs",
+    "./sharing": "./sharing.mjs",
+    "./handshake-server": "./handshake-server.mjs"
+  },
+  "files": [
+    "staticmesh.mjs",
+    "sharing.mjs",
+    "handshake-server.mjs",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/davethomas11/Static-Mesh.git"
+  },
+  "license": "MIT",
+  "private": true
+}

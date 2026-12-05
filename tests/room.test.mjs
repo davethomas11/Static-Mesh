@@ -21,6 +21,10 @@ class FakeConnection extends EventTarget {
   localDescription = null;
   remoteDescription = null;
   constructor(config) { super(); this.config = config; }
+  setConfiguration(config) {
+    if (config.iceServers.some(server => server.invalid)) throw new Error("Invalid ICE server");
+    this.config = config;
+  }
   createDataChannel() { return new FakeChannel(); }
   async createOffer() { return { type: "offer", sdp: "offer" }; }
   async createAnswer() { return { type: "answer", sdp: "answer" }; }
@@ -67,7 +71,7 @@ test("manual offer and answer contain gathered candidates", async () => {
   await host.acceptAnswer(answer);
   assert.deepEqual(host.connection.remoteDescription, answer);
   assert.deepEqual(guest.connection.remoteDescription, offer);
-  assert.deepEqual(host.connection.config, { iceServers: [] });
+  assert.deepEqual(host.connection.config, { iceServers: [], iceTransportPolicy: "all" });
   await assert.rejects(host.createOffer(), /already started/);
   await assert.rejects(host.acceptAnswer(answer), /not awaiting/);
   host.close();
@@ -150,8 +154,31 @@ test("gathering timeout and close reject pending signaling", async () => {
 test("validates configuration and listener registration", () => {
   assert.throws(() => createRoom({ iceServers: null }), /array/);
   assert.throws(() => createRoom({ iceGatheringTimeout: 0 }), /positive/);
+  assert.throws(() => createRoom({ iceTransportPolicy: "invalid" }), /iceTransportPolicy/);
+  const relay = createRoom({
+    iceServers: [{ urls: ["turn:turn.example.org:3478", "turns:turn.example.org:5349"],
+      username: "user", credential: "password" }],
+    iceTransportPolicy: "relay",
+  });
+
+  assert.equal(relay.connection.config.iceTransportPolicy, "relay");
+  assert.equal(relay.connection.config.iceServers[0].credential, "password");
+  relay.close();
   const room = createRoom();
   assert.throws(() => room.on("unknown", () => {}), /Unknown/);
   assert.throws(() => room.on("message", null), /function/);
   room.close();
+});
+
+test("updates ICE servers for the current connection and later replacements", () => {
+  const room = createRoom({ iceServers: [], iceTransportPolicy: "relay" });
+  const servers = [{ urls: "turn:relay.example", username: "user", credential: "new" }];
+  room.setIceServers(servers);
+  assert.deepEqual(room.connection.config, { iceServers: servers, iceTransportPolicy: "relay" });
+  assert.throws(() => room.setIceServers(null), /array/);
+  assert.throws(() => room.setIceServers([{ invalid: true }]), /Invalid ICE server/);
+  room.replaceConnection();
+  assert.deepEqual(room.connection.config, { iceServers: servers, iceTransportPolicy: "relay" });
+  room.close();
+  assert.throws(() => room.setIceServers([]), /closed/);
 });

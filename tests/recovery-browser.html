@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>StaticMesh recovery browser test</title></head>
+<body>
+<pre id="result">RUNNING</pre>
+<script type="module">
+  import { createHandshake, createRoom } from "../staticmesh.mjs";
+
+  const handshake = createHandshake({ serverUrl: "http://localhost:8080/", pollInterval: 200 });
+  const host = createRoom({ iceServers: [], iceGatheringTimeout: 5000 });
+  const guest = createRoom({ iceServers: [], iceGatheringTimeout: 5000 });
+  const next = (room, event) => new Promise(resolve => {
+    const unsubscribe = room.on(event, value => { unsubscribe(); resolve(value); });
+  });
+  let stage = "handshake";
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`test timeout: ${stage}`)), 30000);
+  });
+
+  async function run() {
+    let hostConnected = next(host, "connected");
+    let guestConnected = next(guest, "connected");
+    const invitation = await handshake.createInvitation(host, location.href);
+    const waiting = handshake.waitForAnswer(host, invitation);
+    await handshake.joinInvitation(guest, invitation);
+    await waiting;
+    await Promise.all([hostConnected, guestConnected]);
+    stage = "reconnect";
+    hostConnected = next(host, "connected");
+    guestConnected = next(guest, "connected");
+    host.channel.close();
+    await Promise.all([hostConnected, guestConnected]);
+    stage = "message";
+    const received = next(guest, "message");
+    host.send({ recovered: true });
+    if (!(await received).recovered) throw new Error("Message was not delivered after recovery");
+  }
+
+  Promise.race([run(), timeout]).then(() => {
+    document.getElementById("result").textContent = "PASS";
+  }, error => {
+    document.getElementById("result").textContent = `FAIL: ${error.message}`;
+  }).finally(() => {
+    clearTimeout(timer);
+    host.close();
+    guest.close();
+  });
+</script>
+</body>
+</html>
