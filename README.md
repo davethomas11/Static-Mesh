@@ -125,5 +125,11 @@ first deployment fails because Pages is not configured yet, select **Run
 workflow** after changing the setting. The deployed URL appears in the
 workflow's `github-pages` deployment and the Pages settings.
 
-The workflow publishes only the demo's HTML and JavaScript files. The demo is
-static and does not provide a signaling or TURN service.
+The workflow runs `node build.mjs` to publish the demo's HTML and JavaScript
+files to `_site/`. The demo and its imports use content-hashed filenames so
+cached scripts cannot be mixed with a different deployment's HTML. The stable
+`staticmesh.mjs` and `sharing.mjs` URLs remain available for library consumers.
+To preview the deployment locally, run `node build.mjs` followed by
+`python3 -m http.server 8000 --directory _site`.
+
+The demo is static and does not provide a signaling or TURN service.
