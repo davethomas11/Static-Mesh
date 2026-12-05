@@ -3,32 +3,82 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>StaticMesh manual connection demo</title>
+  <meta name="referrer" content="no-referrer">
+  <title>StaticMesh - connect with a friend</title>
   <style>
-    body { font: 16px/1.5 system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
-    textarea, input { box-sizing: border-box; width: 100%; font: inherit; }
-    textarea { min-height: 7rem; }
-    button { font: inherit; margin: .4rem .4rem .4rem 0; }
-    #log { white-space: pre-wrap; overflow-wrap: anywhere; }
+    :root { color-scheme: dark; font: 16px/1.6 system-ui, sans-serif; background: #101625; color: #edf2ff; }
+    * { box-sizing: border-box; }
+    body { max-width: 48rem; margin: 0 auto; padding: 3rem 1rem; }
+    h1 { font-size: 2.5rem; letter-spacing: -.05em; margin: 0; }
+    h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+    p { margin: .5rem 0 1rem; }
+    header p, .help, footer { color: #b8c4dd; }
+    section { background: #1b2438; border: 1px solid #33415c; padding: 1.5rem; border-radius: 1rem; margin: 1rem 0; }
+    button, input, textarea { font: inherit; border-radius: .6rem; }
+    button { padding: .7rem 1.1rem; border: 1px solid #849bc3; background: #263650; color: #edf2ff; cursor: pointer; }
+    button.primary { background: #b4cdfd; color: #101625; border-color: #b4cdfd; font-weight: 700; }
+    button:disabled { opacity: .5; cursor: wait; }
+    :focus-visible { outline: 3px solid #77d8c5; outline-offset: 3px; }
+    .actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1rem; }
+    label { display: block; margin: .6rem 0; }
+    textarea, input { width: 100%; padding: .8rem; background: #101625; color: #edf2ff; border: 1px solid #849bc3; }
+    textarea { min-height: 6rem; resize: vertical; overflow-wrap: anywhere; font: .85rem/1.5 ui-monospace, monospace; }
+    #status { padding: .8rem 1rem; background: #263650; border-radius: .6rem; }
+    #status[data-kind="connected"] { background: #163e36; color: #adf0df; }
+    #error { padding: 1rem; background: #492737; border: 1px solid #e894af; border-radius: .6rem; }
+    #messages { max-height: 20rem; overflow-y: auto; overflow-wrap: anywhere; }
+    #messages p { background: #101625; border-radius: .6rem; padding: .7rem; white-space: pre-wrap; }
+    footer { font-size: .85rem; margin-top: 2rem; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
-  <h1>StaticMesh manual connection demo</h1>
-  <p>Share the offer and answer privately. Both browsers need to complete the
-    exchange before messaging. Some networks require a configured TURN server.</p>
-  <p id="status" role="status">Not connected</p>
-  <button id="offer">Create offer</button>
-  <label for="remote">Paste the other browser's offer or answer</label>
-  <textarea id="remote"></textarea>
-  <button id="answer">Create answer</button>
-  <button id="accept">Accept answer</button>
-  <label for="local">Copy and share this offer or answer</label>
-  <textarea id="local" readonly></textarea>
-  <label for="message">Message</label>
-  <input id="message">
-  <button id="send" disabled>Send</button>
-  <button id="close">Close room</button>
-  <pre id="log" aria-live="polite"></pre>
+  <header>
+    <h1>StaticMesh</h1>
+    <p>A direct connection between friends. No chat server, no account.</p>
+  </header>
+  <p id="status" role="status" data-kind="waiting">Ready to connect</p>
+  <p id="error" role="alert" hidden></p>
+  <section id="start">
+    <h2>1. Start a connection</h2>
+    <p class="help">Create an invitation, send it to a friend, then receive their
+      response link. Two links, one shared connection.</p>
+    <div class="actions">
+      <button id="create" class="primary" data-action>Create invitation</button>
+      <button id="join" data-action>I have an invitation</button>
+    </div>
+  </section>
+  <section id="share" hidden>
+    <h2 id="share-title">Send your link</h2>
+    <p id="share-help" class="help"></p>
+    <label for="local">Your private share link</label>
+    <textarea id="local" readonly spellcheck="false"></textarea>
+    <div class="actions"><button id="copy" class="primary" data-action>Copy link</button></div>
+  </section>
+  <section id="import" hidden>
+    <h2 id="import-title">Open an invitation</h2>
+    <p id="import-help" class="help">Paste the full invitation URL from your friend below.</p>
+    <form id="import-form">
+      <label id="remote-label" for="remote">Invitation or response URL</label>
+      <textarea id="remote" spellcheck="false" autocomplete="off" placeholder="https://.../#mesh=..."></textarea>
+      <div class="actions"><button id="import-button" class="primary" data-action>Open invitation</button></div>
+    </form>
+  </section>
+  <section id="chat" hidden>
+    <h2>Your direct chat</h2>
+    <div id="messages" aria-live="polite" aria-label="Messages"></div>
+    <form id="chat-form">
+      <label for="message">Message your friend</label>
+      <input id="message" autocomplete="off" placeholder="Say hello..." disabled>
+      <div class="actions"><button id="send" class="primary" disabled>Send message</button></div>
+    </form>
+  </section>
+  <button id="restart" hidden>Close &amp; start over</button>
+  <footer>
+    Keep the creator and guest tabs open. Share links privately: they contain
+    connection details, are not permanent room links, and are intended for one peer.
+    Some networks require a TURN relay; this demo uses STUN only.
+  </footer>
   <script type="module" src="./demo.mjs"></script>
 </body>
 </html>

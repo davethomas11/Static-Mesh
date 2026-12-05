@@ -12,11 +12,26 @@ From this directory, run `python3 -m http.server 8000` and open
 different devices, serve the files over HTTPS from a static host. The server
 only serves files; it does not relay messages.
 
-1. In the first browser, select **Create offer** and copy the entire offer.
-2. In the second browser, paste the offer, select **Create answer**, and copy
-   the entire answer.
-3. In the first browser, paste the answer and select **Accept answer**. Wait
-   for both browsers to report that they are connected, then send messages.
+1. Select **Create invitation**, then **Copy link** and send the link privately
+   to your friend. Keep this creator tab open.
+2. Your friend opens the invitation URL and selects **Join invitation**, then
+   copies the response link and sends it back. They must keep their tab open too.
+3. Paste the response URL into the original creator tab and select **Connect**.
+   Alternatively, open the response in another tab of the same browser and
+   select **Send to creator tab**. Wait for both original tabs to show
+   **Connected**, then send messages.
+
+An invitation can also be pasted using **I have an invitation**. Links contain
+the full offer or answer in the URL fragment (`#mesh=...`), not in a request to
+the static host. They can be long; messaging tools may truncate them. The page
+removes an imported fragment from its address bar, but links can still remain
+in messaging apps or browser history. They are single-session connection
+details, not reusable room URLs. No signaling state is stored in local storage.
+
+The response must reach the original creator tab: replacing that tab or
+reloading it loses its live WebRTC connection. Cross-tab delivery uses
+`BroadcastChannel` on the same origin and browser profile when available;
+pasting the URL into the original tab works without it.
 
 Use a private channel to exchange the descriptions: they can contain network
 addresses and connection credentials. Only connect with people you trust.
